@@ -5,6 +5,7 @@ import logging
 import os
 import shutil
 import tempfile
+from base64 import b64encode
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -32,6 +33,10 @@ READY = "Ready. Upload an RGB image to begin."
 CSS = """
 .gradio-container {max-width:1240px !important; width:100% !important; min-width:0 !important; margin:auto;}
 footer {display:none !important;}
+#mst-badges nav {display:flex; align-items:center; flex-wrap:wrap; gap:4px;}
+#mst-badges a {display:inline-flex; border-radius:3px;}
+#mst-badges img {display:block; width:auto; height:18px; margin:0;}
+#mst-badges a:focus-visible {outline:2px solid #5271b6; outline-offset:2px;}
 #hero h1 {font-size:34px; letter-spacing:-.7px; margin-bottom:4px;}
 #input-column, #result-column {gap:12px;}
 #channel-strip-label p, #example-strip-label p {margin:0; font-size:13px;}
@@ -93,6 +98,40 @@ def default_view():
     return {"channels": list(range(31)), "wavelengths": WAVELENGTHS.tolist()}
 
 
+def project_badges():
+    """Use the same links and local SVGs as the project README."""
+    resources = (
+        ("arxiv-paper", "arXiv paper", "https://arxiv.org/abs/2204.07908"),
+        (
+            "ntire-winner",
+            "NTIRE 2022 Winner",
+            "https://codalab.lisn.upsaclay.fr/competitions/721#learn_the_details",
+        ),
+        ("zhihu", "知乎解读", "https://zhuanlan.zhihu.com/p/501101943"),
+        ("huggingface-models", "HF Model", "https://huggingface.co/CaiYuanhao/MST_pp"),
+        ("huggingface-data", "HF Data", "https://huggingface.co/datasets/CaiYuanhao/MST-plus-plus"),
+        (
+            "demo-rgb-to-hsi",
+            "Demo RGB-to-HSI",
+            "https://huggingface.co/spaces/CaiYuanhao/MST-plus-plus",
+        ),
+        (
+            "demo-sci-reconstruction",
+            "Demo SCI Reconstruction",
+            "https://huggingface.co/spaces/CaiYuanhao/MST",
+        ),
+    )
+    links = []
+    for name, label, url in resources:
+        image = (ROOT / "figure" / "badges" / f"{name}.svg").read_bytes()
+        src = "data:image/svg+xml;base64," + b64encode(image).decode("ascii")
+        links.append(
+            f'<a href="{url}" target="_blank" rel="noopener noreferrer" title="{label}">'
+            f'<img src="{src}" alt="{label}"></a>'
+        )
+    return '<nav aria-label="Project resources">' + "".join(links) + "</nav>"
+
+
 def build_demo(engine):
     choices = engine.available_models()
     initial = (
@@ -141,6 +180,7 @@ def build_demo(engine):
         title="MST++ · CVPRW 2022", theme=theme, css=CSS, analytics_enabled=False
     ) as demo:
         gr.Markdown("# MST++ · CVPRW 2022", elem_id="hero")
+        gr.HTML(project_badges(), elem_id="mst-badges", padding=False)
         gr.Markdown(
             "Upload an RGB image, choose a model, and click **Reconstruct**. Click a spectral thumbnail to inspect a band."
         )

@@ -1,11 +1,11 @@
 # MST++: Multi-stage Spectral-wise Transformer for Efficient Spectral Reconstruction (CVPRW 2022)
-[![arXiv](https://img.shields.io/badge/arXiv-paper-B31B1B)](https://arxiv.org/abs/2204.07908)
-[![NTIRE](https://img.shields.io/badge/NTIRE_2022-Winner-FF5797)](https://codalab.lisn.upsaclay.fr/competitions/721#learn_the_details)
-[![zhihu](https://img.shields.io/badge/zhihu-知乎中文解读-0084FF)](https://zhuanlan.zhihu.com/p/501101943)
-[![Hugging Face](figure/badges/huggingface-models.svg)](https://huggingface.co/CaiYuanhao/MST_pp)
-[![Hugging Face Data](figure/badges/huggingface-data.svg)](https://huggingface.co/datasets/CaiYuanhao/MST-plus-plus)
-[![Demo RGB-to-HSI](figure/badges/demo-rgb-to-hsi.svg)](https://huggingface.co/spaces/CaiYuanhao/MST-plus-plus)
-[![Demo SCI Reconstruction](figure/badges/demo-sci-reconstruction.svg)](https://huggingface.co/spaces/CaiYuanhao/MST)
+<a href="https://arxiv.org/abs/2204.07908"><img src="figure/badges/arxiv-paper.svg" alt="arXiv paper" height="18"></a>
+<a href="https://codalab.lisn.upsaclay.fr/competitions/721#learn_the_details"><img src="figure/badges/ntire-winner.svg" alt="NTIRE 2022 Winner" height="18"></a>
+<a href="https://zhuanlan.zhihu.com/p/501101943"><img src="figure/badges/zhihu.svg" alt="知乎解读" height="18"></a>
+<a href="https://huggingface.co/CaiYuanhao/MST_pp"><img src="figure/badges/huggingface-models.svg" alt="HF Model" height="18"></a>
+<a href="https://huggingface.co/datasets/CaiYuanhao/MST-plus-plus"><img src="figure/badges/huggingface-data.svg" alt="HF Data" height="18"></a>
+<a href="https://huggingface.co/spaces/CaiYuanhao/MST-plus-plus"><img src="figure/badges/demo-rgb-to-hsi.svg" alt="Demo RGB-to-HSI" height="18"></a>
+<a href="https://huggingface.co/spaces/CaiYuanhao/MST"><img src="figure/badges/demo-sci-reconstruction.svg" alt="Demo SCI Reconstruction" height="18"></a>
 
 Yuanhao Cai, Jing Lin, Zudi Lin, Haoqian Wang, Yulun Zhang, Hanspeter Pfister, Radu Timofte, Luc Van Gool
 
