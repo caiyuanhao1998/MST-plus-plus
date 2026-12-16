@@ -3,6 +3,7 @@
 [![NTIRE](https://img.shields.io/badge/NTIRE_2022-Winner-FF5797)](https://codalab.lisn.upsaclay.fr/competitions/721#learn_the_details)
 [![zhihu](https://img.shields.io/badge/zhihu-知乎中文解读-0084FF)](https://zhuanlan.zhihu.com/p/501101943)
 [![Hugging Face](figure/badges/huggingface-models.svg)](https://huggingface.co/CaiYuanhao/MST_pp)
+[![Hugging Face Data](figure/badges/huggingface-data.svg)](https://huggingface.co/datasets/linjing7/MST-plus-plus)
 [![Demo RGB-to-HSI](figure/badges/demo-rgb-to-hsi.svg)](https://huggingface.co/spaces/CaiYuanhao/MST-plus-plus)
 [![Demo SCI Reconstruction](figure/badges/demo-sci-reconstruction.svg)](https://huggingface.co/spaces/CaiYuanhao/MST)
 
@@ -102,6 +103,8 @@ Note: access code for `Baidu Disk` is `mst1`.
 Run each section below from the repository root.
 
 ## 2. Data Preparation:
+
+Download the [five ARAD_1K archives](https://huggingface.co/datasets/linjing7/MST-plus-plus/tree/main) from Hugging Face.
 
 - Download training spectral images ([Google Drive](https://drive.google.com/file/d/1FQBfDd248dCKClR-BpX5V2drSbeyhKcq/view) / [Baidu Disk](https://pan.baidu.com/s/1NisQ6NjGvVhc0iOLH7OFvg), code: `mst1`), training RGB images ([Google Drive](https://drive.google.com/file/d/1A4GUXhVc5k5d_79gNvokEtVPG290qVkd/view) / [Baidu Disk](https://pan.baidu.com/s/1k7aSSL5MMipWYszlFaBLkA)),  validation spectral images ([Google Drive](https://drive.google.com/file/d/12QY8LHab3gzljZc3V6UyHgBee48wh9un/view) / [Baidu Disk](https://pan.baidu.com/s/1CIb5AqLWJxaGilTPtmWl0A)), validation RGB images ([Google Drive](https://drive.google.com/file/d/19vBR_8Il1qcaEZsK42aGfvg5lCuvLh1A/view) / [Baidu Disk](https://pan.baidu.com/s/1YakbXgBgnhNmYoxySmZaGw)), and testing RGB images ([Google Drive](https://drive.google.com/file/d/1A5309Gk7kNFI-ORyADueiPOCMQNTA7r5/view) / [Baidu Disk](https://pan.baidu.com/s/1RXHK64mUfK_GeeoLzqAmeQ)) from the [competition website](https://codalab.lisn.upsaclay.fr/competitions/721#participate-get_data) of NTIRE 2022 Spectral Reconstruction Challenge.
 
