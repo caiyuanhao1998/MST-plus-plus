@@ -1,10 +1,13 @@
 from __future__ import division
 
+import logging
+import math
+import os
+
+import numpy as np
 import torch
 import torch.nn as nn
-import logging
-import numpy as np
-import os
+
 
 class AverageMeter(object):
     def __init__(self):
@@ -32,15 +35,41 @@ def initialize_logger(file_dir):
     logger.setLevel(logging.INFO)
     return logger
 
-def save_checkpoint(model_path, epoch, iteration, model, optimizer):
+
+def create_scheduler(optimizer, total_iteration, iteration=0, state=None):
+    """Restore the cosine schedule at the last completed optimizer step."""
+    cosine = torch.optim.lr_scheduler.CosineAnnealingLR
+    if state is not None and state['last_epoch'] != iteration:
+        raise ValueError('Checkpoint scheduler and iteration disagree')
+    if state is not None and state['T_max'] == total_iteration:
+        scheduler = cosine(optimizer, total_iteration)
+        scheduler.load_state_dict(state)
+        return scheduler
+
+    eta_min = state['eta_min'] if state is not None else 1e-6
+    if iteration:
+        # Older checkpoints lack a scheduler. Changing --end_epoch also requires
+        # evaluating the cosine at the saved step with the new training horizon.
+        scale = (1 + math.cos(math.pi * iteration / total_iteration)) / 2
+        for group in optimizer.param_groups:
+            base_lr = group.setdefault('initial_lr', optimizer.defaults['lr'])
+            group['lr'] = eta_min + (base_lr - eta_min) * scale
+    # Construction advances last_epoch once before the next optimizer update.
+    return cosine(optimizer, total_iteration, eta_min=eta_min, last_epoch=iteration - 1)
+
+
+def save_checkpoint(model_path, epoch, iteration, model, optimizer, scheduler, best_mrae):
     state = {
         'epoch': epoch,
         'iter': iteration,
         'state_dict': model.state_dict(),
         'optimizer': optimizer.state_dict(),
+        'scheduler': scheduler.state_dict(),
+        'best_mrae': best_mrae,
     }
 
     torch.save(state, os.path.join(model_path, 'net_%depoch.pth' % epoch))
+
 
 class Loss_MRAE(nn.Module):
     def __init__(self):

@@ -303,6 +303,12 @@ python train.py --method awan  --batch_size 20 --end_epoch 300 --init_lr 1e-4 --
 
 The training log and models will be saved in `/MST-plus-plus/train_code/exp/`.
 
+### Resume training
+
+Add `--pretrained_model_path ./exp/mst_plus_plus/<run>/net_100epoch.pth` to the training command, replacing `<run>` with your run directory. Keep `--end_epoch` set to the total target. For example, with `--end_epoch 300`, this checkpoint resumes at step 100,001 and stops at step 300,000. If the checkpoint has already reached the target, training exits without updating the model.
+
+Training checkpoints restore the model, Adam state, step count, cosine schedule and best validation MRAE. For older checkpoints without scheduler state or a changed target, the script recalculates the cosine learning rate at the saved step. Batches are reshuffled on restart. A file containing only `state_dict` starts a new run from those weights.
+
 ## 7. Prediction
 
 (1)  Download the pretrained model zoo from ([Google Drive](https://drive.google.com/drive/folders/1G1GOA0FthtmOERJIJ0pALOSgXc6XOfoY?usp=sharing) / [Baidu Disk](https://pan.baidu.com/s/14L6T5SsUejepsc63XS9Xsw), code: `mst1`) and place them to `/MST-plus-plus/predict_code/model_zoo/`. 

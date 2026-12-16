@@ -1,22 +1,33 @@
-import torch
-import torch.nn as nn
 import argparse
-import torch.optim as optim
-import torch.backends.cudnn as cudnn
-from torch.utils.data import DataLoader
-from torch.autograd import Variable
-import os
-from hsi_dataset import TrainDataset, ValidDataset
-from architecture import *
-from utils import AverageMeter, initialize_logger, save_checkpoint, record_loss, \
-    time2file_name, Loss_MRAE, Loss_RMSE, Loss_PSNR
 import datetime
+import os
+from itertools import islice
+
+import torch
+import torch.backends.cudnn as cudnn
+import torch.nn as nn
+import torch.optim as optim
+from architecture import model_generator
+from hsi_dataset import TrainDataset, ValidDataset
+from torch.autograd import Variable
+from torch.utils.data import DataLoader
+from utils import (
+    AverageMeter,
+    Loss_MRAE,
+    Loss_PSNR,
+    Loss_RMSE,
+    create_scheduler,
+    initialize_logger,
+    save_checkpoint,
+    time2file_name,
+)
 
 parser = argparse.ArgumentParser(description="Spectral Recovery Toolbox")
 parser.add_argument('--method', type=str, default='mst_plus_plus')
-parser.add_argument('--pretrained_model_path', type=str, default=None)
+parser.add_argument('--pretrained_model_path', type=str, default=None,
+                    help='resume a training checkpoint or initialize from model weights')
 parser.add_argument("--batch_size", type=int, default=20, help="batch size")
-parser.add_argument("--end_epoch", type=int, default=300, help="number of epochs")
+parser.add_argument("--end_epoch", type=int, default=300, help="target epoch, including completed epochs")
 parser.add_argument("--init_lr", type=float, default=4e-4, help="initial learning rate")
 parser.add_argument("--outf", type=str, default='./exp/mst_plus_plus/', help='path log files')
 parser.add_argument("--data_root", type=str, default='../dataset/')
@@ -27,6 +38,30 @@ opt = parser.parse_args()
 os.environ["CUDA_DEVICE_ORDER"] = 'PCI_BUS_ID'
 os.environ["CUDA_VISIBLE_DEVICES"] = opt.gpu_id
 
+# iterations
+per_epoch_iteration = 1000
+total_iteration = per_epoch_iteration * opt.end_epoch
+
+# Read the checkpoint once, before loading the dataset or allocating GPU memory.
+checkpoint = {}
+start_iteration = 0
+best_mrae = float('inf')
+if opt.pretrained_model_path is not None:
+    checkpoint = torch.load(opt.pretrained_model_path, map_location='cpu', weights_only=True)
+    if 'state_dict' not in checkpoint:
+        raise ValueError('Checkpoint is missing model weights (state_dict)')
+    if ('iter' in checkpoint) != ('optimizer' in checkpoint):
+        raise ValueError('Resuming training requires both iter and optimizer in the checkpoint')
+    if 'iter' in checkpoint:
+        start_iteration = int(checkpoint['iter'])
+        best_mrae = float(checkpoint.get('best_mrae', best_mrae))
+        if start_iteration >= total_iteration:
+            print(f'Checkpoint already at iteration {start_iteration}, target {total_iteration}. '
+                  'No training needed.')
+            raise SystemExit(0)
+    else:
+        print('Loaded model weights only. Starting a new training run at iteration 0.')
+
 # load dataset
 print("\nloading dataset ...")
 train_data = TrainDataset(data_root=opt.data_root, crop_size=opt.patch_size, bgr2rgb=True, arg=True, stride=opt.stride)
@@ -34,19 +69,16 @@ print(f"Iteration per epoch: {len(train_data)}")
 val_data = ValidDataset(data_root=opt.data_root, bgr2rgb=True)
 print("Validation set samples: ", len(val_data))
 
-# iterations
-per_epoch_iteration = 1000
-total_iteration = per_epoch_iteration*opt.end_epoch
-
 # loss function
 criterion_mrae = Loss_MRAE()
 criterion_rmse = Loss_RMSE()
 criterion_psnr = Loss_PSNR()
 
 # model
-pretrained_model_path = opt.pretrained_model_path
-method = opt.method
-model = model_generator(method, pretrained_model_path).cuda()
+model = model_generator(opt.method).cuda()
+if checkpoint:
+    # Load before DataParallel wrapping so checkpoints work across GPU counts.
+    model.load_state_dict({k.removeprefix('module.'): v for k, v in checkpoint['state_dict'].items()})
 print('Parameters number is ', sum(param.numel() for param in model.parameters()))
 
 # output path
@@ -66,34 +98,35 @@ if torch.cuda.device_count() > 1:
     model = nn.DataParallel(model)
 
 optimizer = optim.Adam(model.parameters(), lr=opt.init_lr, betas=(0.9, 0.999))
-scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, total_iteration, eta_min=1e-6)
+if 'optimizer' in checkpoint:
+    optimizer.load_state_dict(checkpoint['optimizer'])
+scheduler = create_scheduler(optimizer, total_iteration, start_iteration, checkpoint.get('scheduler'))
+del checkpoint
 
 # logging
 log_dir = os.path.join(opt.outf, 'train.log')
 logger = initialize_logger(log_dir)
 
-# Resume
-resume_file = opt.pretrained_model_path
-if resume_file is not None:
-    if os.path.isfile(resume_file):
-        print("=> loading checkpoint '{}'".format(resume_file))
-        checkpoint = torch.load(resume_file)
-        start_epoch = checkpoint['epoch']
-        iteration = checkpoint['iter']
-        model.load_state_dict(checkpoint['state_dict'])
-        optimizer.load_state_dict(checkpoint['optimizer'])
+if start_iteration:
+    message = (f'Resuming at iteration {start_iteration}/{total_iteration}, '
+               f'next lr={scheduler.get_last_lr()[0]:.9f}')
+    print(message)
+    logger.info(message)
 
-def main():
+
+def main(iteration=0, record_mrae_loss=float('inf')):
     cudnn.benchmark = True
-    iteration = 0
-    record_mrae_loss = 1000
-    while iteration<total_iteration:
+    resuming = iteration > 0
+    while iteration < total_iteration:
         model.train()
         losses = AverageMeter()
         train_loader = DataLoader(dataset=train_data, batch_size=opt.batch_size, shuffle=True, num_workers=2,
                                   pin_memory=True, drop_last=True)
         val_loader = DataLoader(dataset=val_data, batch_size=1, shuffle=False, num_workers=2, pin_memory=True)
-        for i, (images, labels) in enumerate(train_loader):
+        # Keep full loader passes for fresh runs, but cap a restart at the remaining steps.
+        if resuming:
+            train_loader = islice(train_loader, total_iteration - iteration)
+        for images, labels in train_loader:
             labels = labels.cuda()
             images = images.cuda()
             images = Variable(images)
@@ -116,9 +149,9 @@ def main():
                 # Save model
                 if torch.abs(mrae_loss - record_mrae_loss) < 0.01 or mrae_loss < record_mrae_loss or iteration % 5000 == 0:
                     print(f'Saving to {opt.outf}')
-                    save_checkpoint(opt.outf, (iteration // 1000), iteration, model, optimizer)
-                    if mrae_loss < record_mrae_loss:
-                        record_mrae_loss = mrae_loss
+                    record_mrae_loss = min(record_mrae_loss, mrae_loss.item())
+                    save_checkpoint(opt.outf, iteration // 1000, iteration, model, optimizer,
+                                    scheduler, record_mrae_loss)
                 # print loss
                 print(" Iter[%06d], Epoch[%06d], learning rate : %.9f, Train MRAE: %.9f, Test MRAE: %.9f, "
                       "Test RMSE: %.9f, Test PSNR: %.9f " % (iteration, iteration//1000, lr, losses.avg, mrae_loss, rmse_loss, psnr_loss))
@@ -157,5 +190,5 @@ def validate(val_loader, model):
     return losses_mrae.avg, losses_rmse.avg, losses_psnr.avg
 
 if __name__ == '__main__':
-    main()
+    main(start_iteration, best_mrae)
     print(torch.__version__)
