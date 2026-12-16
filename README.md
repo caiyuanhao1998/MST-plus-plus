@@ -123,13 +123,13 @@ The commands preserve existing files. Training and validation share the same fol
 
 For validation alone, download the two validation archives. Place the `.jpg` and `.mat` files directly in the folders shown below.
 
-| Data | Hugging Face | Google Drive | Baidu Disk | Extract to |
-| --- | --- | --- | --- | --- |
-| Training RGB | [Train_RGB.zip](https://huggingface.co/datasets/CaiYuanhao/MST-plus-plus/resolve/main/Train_RGB.zip?download=true) | [Download](https://drive.google.com/file/d/1A4GUXhVc5k5d_79gNvokEtVPG290qVkd/view) | [Download](https://pan.baidu.com/s/1k7aSSL5MMipWYszlFaBLkA) | `dataset/Train_RGB/` |
-| Training spectra | [Train_spectral.zip](https://huggingface.co/datasets/CaiYuanhao/MST-plus-plus/resolve/main/Train_spectral.zip?download=true) | [Download](https://drive.google.com/file/d/1FQBfDd248dCKClR-BpX5V2drSbeyhKcq/view) | [Download](https://pan.baidu.com/s/1NisQ6NjGvVhc0iOLH7OFvg) | `dataset/Train_Spec/` |
-| Validation RGB | [Valid_RGB.zip](https://huggingface.co/datasets/CaiYuanhao/MST-plus-plus/resolve/main/Valid_RGB.zip?download=true) | [Download](https://drive.google.com/file/d/19vBR_8Il1qcaEZsK42aGfvg5lCuvLh1A/view) | [Download](https://pan.baidu.com/s/1YakbXgBgnhNmYoxySmZaGw) | `dataset/Train_RGB/` |
-| Validation spectra | [Valid_spectral.zip](https://huggingface.co/datasets/CaiYuanhao/MST-plus-plus/resolve/main/Valid_spectral.zip?download=true) | [Download](https://drive.google.com/file/d/12QY8LHab3gzljZc3V6UyHgBee48wh9un/view) | [Download](https://pan.baidu.com/s/1CIb5AqLWJxaGilTPtmWl0A) | `dataset/Train_Spec/` |
-| Test RGB | [Test_RGB.zip](https://huggingface.co/datasets/CaiYuanhao/MST-plus-plus/resolve/main/Test_RGB.zip?download=true) | [Download](https://drive.google.com/file/d/1A5309Gk7kNFI-ORyADueiPOCMQNTA7r5/view) | [Download](https://pan.baidu.com/s/1RXHK64mUfK_GeeoLzqAmeQ) | `dataset/Test_RGB/` |
+| Data | Hugging Face | Baidu Disk | Extract to |
+| --- | --- | --- | --- |
+| Training RGB | [Train_RGB.zip](https://huggingface.co/datasets/CaiYuanhao/MST-plus-plus/resolve/main/Train_RGB.zip?download=true) | [Download](https://pan.baidu.com/s/1k7aSSL5MMipWYszlFaBLkA) | `dataset/Train_RGB/` |
+| Training spectra | [Train_spectral.zip](https://huggingface.co/datasets/CaiYuanhao/MST-plus-plus/resolve/main/Train_spectral.zip?download=true) | [Download](https://pan.baidu.com/s/1NisQ6NjGvVhc0iOLH7OFvg) | `dataset/Train_Spec/` |
+| Validation RGB | [Valid_RGB.zip](https://huggingface.co/datasets/CaiYuanhao/MST-plus-plus/resolve/main/Valid_RGB.zip?download=true) | [Download](https://pan.baidu.com/s/1YakbXgBgnhNmYoxySmZaGw) | `dataset/Train_RGB/` |
+| Validation spectra | [Valid_spectral.zip](https://huggingface.co/datasets/CaiYuanhao/MST-plus-plus/resolve/main/Valid_spectral.zip?download=true) | [Download](https://pan.baidu.com/s/1CIb5AqLWJxaGilTPtmWl0A) | `dataset/Train_Spec/` |
+| Test RGB | [Test_RGB.zip](https://huggingface.co/datasets/CaiYuanhao/MST-plus-plus/resolve/main/Test_RGB.zip?download=true) | [Download](https://pan.baidu.com/s/1RXHK64mUfK_GeeoLzqAmeQ) | `dataset/Test_RGB/` |
 
 The [NTIRE 2022 Spectral Reconstruction Challenge](https://codalab.lisn.upsaclay.fr/competitions/721#participate-get_data) provides the original data. Baidu Disk requires sign-in and the extraction code `mst1`. Use the Baidu client for large files.
 
