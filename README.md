@@ -104,47 +104,49 @@ Run each section below from the repository root.
 
 ## 2. Data Preparation:
 
-Download the [five ARAD_1K archives](https://huggingface.co/datasets/CaiYuanhao/MST-plus-plus#download-and-extract) from Hugging Face. The dataset card includes extraction commands for the folder layout below.
+Run these commands from the repository root to download [ARAD_1K from Hugging Face](https://huggingface.co/datasets/CaiYuanhao/MST-plus-plus/tree/main) and extract all five archives. Step 1 installs `hf`. You also need `unzip` and about 43 GB of free space, including the 21.38 GB download.
 
-- Download training spectral images ([Google Drive](https://drive.google.com/file/d/1FQBfDd248dCKClR-BpX5V2drSbeyhKcq/view) / [Baidu Disk](https://pan.baidu.com/s/1NisQ6NjGvVhc0iOLH7OFvg), code: `mst1`), training RGB images ([Google Drive](https://drive.google.com/file/d/1A4GUXhVc5k5d_79gNvokEtVPG290qVkd/view) / [Baidu Disk](https://pan.baidu.com/s/1k7aSSL5MMipWYszlFaBLkA)),  validation spectral images ([Google Drive](https://drive.google.com/file/d/12QY8LHab3gzljZc3V6UyHgBee48wh9un/view) / [Baidu Disk](https://pan.baidu.com/s/1CIb5AqLWJxaGilTPtmWl0A)), validation RGB images ([Google Drive](https://drive.google.com/file/d/19vBR_8Il1qcaEZsK42aGfvg5lCuvLh1A/view) / [Baidu Disk](https://pan.baidu.com/s/1YakbXgBgnhNmYoxySmZaGw)), and testing RGB images ([Google Drive](https://drive.google.com/file/d/1A5309Gk7kNFI-ORyADueiPOCMQNTA7r5/view) / [Baidu Disk](https://pan.baidu.com/s/1RXHK64mUfK_GeeoLzqAmeQ)) from the [competition website](https://codalab.lisn.upsaclay.fr/competitions/721#participate-get_data) of NTIRE 2022 Spectral Reconstruction Challenge.
+```bash
+hf download CaiYuanhao/MST-plus-plus --repo-type dataset \
+  --include "*.zip" --local-dir dataset/archives
 
-The Baidu extraction code is `mst1`; downloading also requires signing in to Baidu, and large archives use its client.
+for split in Train Valid; do
+  unzip -qjn "dataset/archives/${split}_RGB.zip" -d dataset/Train_RGB
+  unzip -qjn "dataset/archives/${split}_spectral.zip" -d dataset/Train_Spec
+done
+unzip -qjn dataset/archives/Test_RGB.zip -d dataset/Test_RGB
+```
 
-- Place the training spectral images and validation spectral images to `/MST-plus-plus/dataset/Train_Spec/`.
+The commands preserve existing files. Training and validation share the same folders and use the [split lists](dataset/split_txt/) to select scenes.
 
-- Place the training RGB images and validation RGB images to `/MST-plus-plus/dataset/Train_RGB/`.
+### Individual downloads
 
-- Place the testing RGB images  to `/MST-plus-plus/dataset/Test_RGB/`.
+For validation alone, download the two validation archives. Place the `.jpg` and `.mat` files directly in the folders shown below.
 
-- Then this repo is collected as the following form:
+| Data | Hugging Face | Google Drive | Baidu Disk | Extract to |
+| --- | --- | --- | --- | --- |
+| Training RGB | [Train_RGB.zip](https://huggingface.co/datasets/CaiYuanhao/MST-plus-plus/resolve/main/Train_RGB.zip?download=true) | [Download](https://drive.google.com/file/d/1A4GUXhVc5k5d_79gNvokEtVPG290qVkd/view) | [Download](https://pan.baidu.com/s/1k7aSSL5MMipWYszlFaBLkA) | `dataset/Train_RGB/` |
+| Training spectra | [Train_spectral.zip](https://huggingface.co/datasets/CaiYuanhao/MST-plus-plus/resolve/main/Train_spectral.zip?download=true) | [Download](https://drive.google.com/file/d/1FQBfDd248dCKClR-BpX5V2drSbeyhKcq/view) | [Download](https://pan.baidu.com/s/1NisQ6NjGvVhc0iOLH7OFvg) | `dataset/Train_Spec/` |
+| Validation RGB | [Valid_RGB.zip](https://huggingface.co/datasets/CaiYuanhao/MST-plus-plus/resolve/main/Valid_RGB.zip?download=true) | [Download](https://drive.google.com/file/d/19vBR_8Il1qcaEZsK42aGfvg5lCuvLh1A/view) | [Download](https://pan.baidu.com/s/1YakbXgBgnhNmYoxySmZaGw) | `dataset/Train_RGB/` |
+| Validation spectra | [Valid_spectral.zip](https://huggingface.co/datasets/CaiYuanhao/MST-plus-plus/resolve/main/Valid_spectral.zip?download=true) | [Download](https://drive.google.com/file/d/12QY8LHab3gzljZc3V6UyHgBee48wh9un/view) | [Download](https://pan.baidu.com/s/1CIb5AqLWJxaGilTPtmWl0A) | `dataset/Train_Spec/` |
+| Test RGB | [Test_RGB.zip](https://huggingface.co/datasets/CaiYuanhao/MST-plus-plus/resolve/main/Test_RGB.zip?download=true) | [Download](https://drive.google.com/file/d/1A5309Gk7kNFI-ORyADueiPOCMQNTA7r5/view) | [Download](https://pan.baidu.com/s/1RXHK64mUfK_GeeoLzqAmeQ) | `dataset/Test_RGB/` |
 
-  ```shell
-  |--MST-plus-plus
-      |--test_challenge_code
-      |--test_develop_code
-      |--train_code  
-      |--dataset 
-          |--Train_Spec
-              |--ARAD_1K_0001.mat
-              |--ARAD_1K_0002.mat
-              ： 
-              |--ARAD_1K_0950.mat
-		|--Train_RGB
-              |--ARAD_1K_0001.jpg
-              |--ARAD_1K_0002.jpg
-              ： 
-              |--ARAD_1K_0950.jpg
-          |--Test_RGB
-              |--ARAD_1K_0951.jpg
-              |--ARAD_1K_0952.jpg
-              ： 
-              |--ARAD_1K_1000.jpg
-          |--split_txt
-              |--train_list.txt
-              |--valid_list.txt
-  ```
+The [NTIRE 2022 Spectral Reconstruction Challenge](https://codalab.lisn.upsaclay.fr/competitions/721#participate-get_data) provides the original data. Baidu Disk requires sign-in and the extraction code `mst1`. Use the Baidu client for large files.
 
-  `note:` If you train on your custom dataset, please use the `Loss_MRAE_custom` function in `train_code/utils.py` to avoid Nan problem
+### Dataset layout
+
+```text
+dataset/
+├── archives/    # ZIP files downloaded by hf
+├── Train_RGB/   # ARAD_1K_0001.jpg … ARAD_1K_0950.jpg
+├── Train_Spec/  # ARAD_1K_0001.mat … ARAD_1K_0950.mat
+├── Test_RGB/    # ARAD_1K_0951.jpg … ARAD_1K_1000.jpg
+└── split_txt/
+    ├── train_list.txt
+    └── valid_list.txt
+```
+
+For custom datasets, use `Loss_MRAE_custom` in [`train_code/utils.py`](train_code/utils.py) to handle zero-valued targets.
 
 ## 3. Gradio Demo
 
