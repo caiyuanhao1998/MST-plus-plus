@@ -43,7 +43,7 @@ def test(model, rgb_path, save_path):
     result = np.minimum(result, 1.0)
     result = np.maximum(result, 0)
 
-    mat_name = rgb_path.split('/')[-1][:-4] + '.mat'
+    mat_name = os.path.splitext(os.path.basename(rgb_path))[0] + '.mat'
     mat_dir = os.path.join(save_path, mat_name)
     save_matv73(mat_dir, var_name, result)
     print(f'The reconstructed hyper spectral image are saved as {mat_dir}.')
