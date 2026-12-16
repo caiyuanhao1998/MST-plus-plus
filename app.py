@@ -33,9 +33,10 @@ READY = "Ready. Upload an RGB image to begin."
 CSS = """
 .gradio-container {max-width:1240px !important; width:100% !important; min-width:0 !important; margin:auto;}
 footer {display:none !important;}
-#mst-badges nav {display:flex; align-items:center; flex-wrap:wrap; gap:4px;}
-#mst-badges a {display:inline-flex; border-radius:3px;}
-#mst-badges img {display:block; width:auto; height:18px; margin:0;}
+#mst-badges nav {display:flex; align-items:center; gap:4px;}
+#mst-badges a {display:inline-flex; min-width:0; border-radius:3px;}
+#mst-badges img {display:block; width:auto; max-width:100%; height:18px; object-fit:contain; margin:0;}
+@media (max-width:767px) { #mst-badges nav {flex-wrap:wrap;} }
 #mst-badges a:focus-visible {outline:2px solid #5271b6; outline-offset:2px;}
 #hero h1 {font-size:34px; letter-spacing:-.7px; margin-bottom:4px;}
 #input-column, #result-column {gap:12px;}
@@ -99,7 +100,7 @@ def default_view():
 
 
 def project_badges():
-    """Use the same links and local SVGs as the project README."""
+    """Use the project links with full-length Hugging Face badges in Gradio."""
     resources = (
         ("arxiv-paper", "arXiv paper", "https://arxiv.org/abs/2204.07908"),
         (
@@ -108,8 +109,16 @@ def project_badges():
             "https://codalab.lisn.upsaclay.fr/competitions/721#learn_the_details",
         ),
         ("zhihu", "知乎解读", "https://zhuanlan.zhihu.com/p/501101943"),
-        ("huggingface-models", "HF Model", "https://huggingface.co/CaiYuanhao/MST_pp"),
-        ("huggingface-data", "HF Data", "https://huggingface.co/datasets/CaiYuanhao/MST-plus-plus"),
+        (
+            "huggingface-models-full",
+            "Hugging Face Model",
+            "https://huggingface.co/CaiYuanhao/MST_pp",
+        ),
+        (
+            "huggingface-data-full",
+            "Hugging Face Data",
+            "https://huggingface.co/datasets/CaiYuanhao/MST-plus-plus",
+        ),
         (
             "demo-rgb-to-hsi",
             "Demo RGB-to-HSI",
